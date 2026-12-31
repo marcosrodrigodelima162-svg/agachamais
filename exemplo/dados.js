@@ -146,7 +146,7 @@
   const erro = (m) => new Response(JSON.stringify({ message: m }), { status: 400 });
   let minhaTurma = busca.includes('empresa=nova') || ver === 'nova' ? null : {
     id: 'minha', nome: 'Açaí Exemplo', ramo: 'Açaí e sorvetes', cor: '#c0392b', pessoas: 212, cumpriram: 37, entregues: 29,
-    desafios: [daLoja('a', 'seguidos', 10, 10, '1 açaí de 500 ml', 20, { inscritos: 20, cumpriram: 8, usaram: 5, parados: 3 }), daLoja('b', 'km', 30, 15, '1 vitamina', 40, { inscritos: 17, cumpriram: 4, usaram: 2, parados: 2 }), daLoja('c', 'seguidos', 30, 20, '1 kit da loja', 10, { inscritos: 0, cumpriram: 0, usaram: 0, parados: 0 }, false)],
+    desafios: [{ ...daLoja('a', 'seguidos', 10, 10, '1 açaí de 500 ml', 20, { inscritos: 20, cumpriram: 8, usaram: 5, parados: 3 }), preco: 18, foto: 'premios/ex-acai.svg' }, daLoja('b', 'km', 30, 15, '1 vitamina', 40, { inscritos: 17, cumpriram: 4, usaram: 2, parados: 2 }), daLoja('c', 'seguidos', 30, 20, '1 kit da loja', 10, { inscritos: 0, cumpriram: 0, usaram: 0, parados: 0 }, false)],
     hoje: [{ nome: 'Bruno', premio: 'açaí de 300 ml', hora: '14h10' }, { nome: 'Carla', premio: '30% de desconto', hora: '9h35' }],
   };
   // ?planoempresa=gratis: a loja montada, com 1 desafio pronto e fora do ar, porque falta o plano. ?planoempresa=pago: com um evento no ar
@@ -154,12 +154,13 @@
   if (planoEmpresa === 'gratis' && minhaTurma) Object.assign(minhaTurma, { pessoas: 0, cumpriram: 0, entregues: 0, desafios: minhaTurma.desafios.slice(0, 1).map((d) => ({ ...d, aprovado: false, numeros: { inscritos: 0, cumpriram: 0, usaram: 0 } })), hoje: [] });
   const dz = (titulo, premio, meta, feito, unidade = 'dias', quantos = 20, restam = 7) => ({ id: titulo, titulo, premio, unidade, meta, feito, quantos, restam, validade: dia(-30), comeca: null });
   const empresas = [
-    ['e1', 'Açaí Exemplo', '#c0392b', 212, true, [comVaga('40 agachamentos por dia, 10 dias seguidos', 10, 6, 10, '1 açaí de 500 ml', 20, 20, true), comVaga('Corra 30 km no mês', 30, 0, 15, '1 vitamina', 40, 17, false, 'km')]],
+    ['e1', 'Açaí Exemplo', '#c0392b', 212, true, [{ ...comVaga('40 agachamentos por dia, 10 dias seguidos', 10, 6, 10, '1 açaí de 500 ml', 20, 20, true), preco: 18, foto: 'premios/ex-acai.svg' },
+      ...[[5, 15, 'lanche natural', 20, 4, 'lanche', 20], [3, 10, 'suco de laranja', 20, 12, 'suco', 12], [15, 30, 'salada de frutas', 10, 5, 'salada', 15], [3, 10, 'vitamina', 15, 15, 'vitamina', 14]].map(([dias, pct, nome, vagas, inscritos, foto, preco]) => ({ ...comVaga(`40 agachamentos por dia, ${dias} dias seguidos`, dias, 0, pct, nome, vagas, inscritos, false), id: nome, preco, foto: `premios/ex-${foto}.svg` }))]],
     ['e2', 'Farmácia Exemplo', '#1e8449', 96, true, [comVaga('Corra 20 km no mês', 20, 14, 10, '1 protetor solar', 20, 11, true, 'km'), { ...comVaga('40 agachamentos por dia, 5 dias seguidos', 5, 6, 10, '1 hidratante', 20, 14, true), codigo: 'P3X8LM' }]],
     ['e3', 'Bike Exemplo', '#d35400', 128, false, [comVaga('Pedale 50 km no mês', 50, 0, 20, '1 revisão', 10, 4, false, 'km')]],
     ['e4', 'Moda Exemplo', '#6c3483', 64, false, [comVaga('40 agachamentos por dia, 10 dias seguidos', 10, 0, 10, '1 camiseta', 20, 20, false)]],
     ['e5', 'Suplementos Exemplo', '#0e7c86', 51, false, [comVaga('40 agachamentos por dia, 10 dias seguidos', 10, 0, 10, '1 coqueteleira', 20, 12, false)]],
-  ].map(([id, nome, cor, pessoas, minha, desafios]) => ({ id, nome, cor, pessoas, minha, desafios: desafios.map((d) => ({ ...d, id: id + d.id })), endereco: 'Avenida Exemplo, 120, Centro', cidade: 'Juara' }));
+  ].map(([id, nome, cor, pessoas, minha, desafios]) => ({ id, nome, cor, pessoas, minha, desafios: desafios.map((d) => ({ ...d, id: id + d.id })), endereco: 'Avenida Exemplo, 120, Centro', cidade: 'Juara', ...(id === 'e1' && { ramo: 'Açaí e sorvetes', whatsapp: '66900000000' }) }));
   // ?vaga=abriu: a loja abriu mais vagas e a pessoa tinha pedido para saber
   if (busca.includes('vaga=abriu')) Object.assign(empresas[3].desafios[0], { vagas: 30, avisar: true });
   // ?fim=desconto, ?fim=ganhou, ?fim=acabou ou ?fim=porpouco: acabou de fechar os 10 dias do açaí. No porpouco, alguém pega o último antes
@@ -578,7 +579,7 @@
 
   // rostos desenhados no lugar das fotos; o que a pessoa enviar fica só na memória
   const rosto = (i) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${['#f5c9dc', '#dfe3e9', '#cfe8d8', '#f3dccb'][i % 4]}"/><path d="M14 100c4-24 20-30 36-30s32 6 36 30z" fill="${['#d81d71', '#0b0f17', '#5f6772'][i % 3]}"/><circle cx="50" cy="44" r="23" fill="${['#c98e66', '#e2ab86', '#8d5a3b'][i % 3]}"/><path d="M26 42c-2-20 12-28 25-28s27 9 23 30c-4-10-8-13-12-18-9 8-24 11-36 16z" fill="${['#2b1d16', '#3b2416', '#140d09', '#6b3f1d'][i % 4]}"/><circle cx="41" cy="46" r="2.6" fill="#1b110c"/><circle cx="59" cy="46" r="2.6" fill="#1b110c"/><path d="M42 56q8 6 16 0" stroke="#5a2e20" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`);
-  const fotos = busca.includes('semfoto') ? {} : { 'perfil/eu.jpg': rosto(0) };
+  const fotos = busca.includes('semfoto') ? {} : { 'perfil/eu.jpg': rosto(0), ...Object.fromEntries([['e1', 'logo'], ['minha', 'logo'], ['e1-loja', 'capa'], ['minha-loja', 'capa']].filter(([n]) => ver !== 'nova' || !n.startsWith('minha')).map(([n, x]) => [`empresa/${n}.jpg`, new URL(`premios/ex-${x}.svg`, document.baseURI).href])) };
   for (let i = 0; i < 20; i++) if (i % 5 !== 4) fotos[`perfil/p${i}.jpg`] = rosto(i + 1); // alguns sem foto, para ver a inicial
 
   // logos inventados; a Moda fica sem, para ver as letras
