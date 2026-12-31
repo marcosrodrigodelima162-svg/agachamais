@@ -26,7 +26,7 @@
       const botao = (texto, para, marcado, antes) => { const b = document.createElement('button'); b.textContent = texto; b.setAttribute('aria-pressed', marcado); b.onclick = () => { antes?.(); location.href = location.pathname + '?ver=' + para; }; linha.append(b); };
       botao('Quem treina', 'cliente', !ver || ver === 'cliente');
       botao('Empresa', 'empresa', ver === 'empresa');
-      botao(ver === 'nova' ? 'Recomeçar' : 'Empresa nova', 'nova', ver === 'nova', () => ver === 'nova' && sessionStorage.removeItem('sim:nova'));
+      botao(ver === 'nova' ? 'Recomeçar' : 'Empresa nova', 'nova', ver === 'nova', () => ver === 'nova' && (sessionStorage.removeItem('sim:nova'), localStorage.removeItem('juarafit:loja')));
       f.append(linha);
       // ?som=1: escreve na tela o que o celular respondeu ao pedido de som
       if (new URLSearchParams(location.search).has('som')) { const q = document.createElement('pre'); q.id = 'diario-som'; q.style.cssText = 'margin:8px 0 0;text-align:left;font:13px/1.35 monospace;white-space:pre-wrap;max-height:170px;overflow:auto'; f.append(q); setInterval(() => { const d = window.DIARIO_SOM || []; q.textContent = 'Teste do som' + (navigator.standalone ? ' (instalado)' : ' (navegador)') + '\n' + (d.slice(-8).join('\n') || 'esperando...'); }, 300); }
@@ -259,16 +259,21 @@
     if (!lado || !minhaTurma) return empresas;
     const criados = minhaTurma.desafios.filter((d) => d.criado && d.aprovado).map((d, i) => ({
       id: d.id, titulo: d.tipo === 'km' ? `Corra ${d.meta} km no mês` : d.tipo === 'pedal' ? `Pedale ${d.meta} km no mês` : d.comeca ? '40 agachamentos no dia' : `40 agachamentos por dia, ${d.meta} dias ${d.tipo === 'mes' ? 'no mês' : 'seguidos'}`,
-      validade: d.validade, comeca: d.comeca, quantos: d.desconto ? null : d.quantos, restam: d.restam, desconto: d.desconto, produto: d.produto, minimo: d.minimo, vagas: d.quantos, inscritos: d.numeros?.inscritos ?? 0, inscrito: true,
+      validade: d.validade, comeca: d.comeca, quantos: d.desconto ? null : d.quantos, restam: d.restam, desconto: d.desconto, produto: d.produto, minimo: d.minimo, preco: d.preco, foto: temFoto(d), link: 'K7M2Q9P', vagas: d.quantos, inscritos: d.numeros?.inscritos ?? 0, inscrito: true,
       premio: d.premio, unidade: ['km', 'pedal'].includes(d.tipo) ? 'km' : 'dias', meta: d.meta, feito: i ? Math.floor(d.meta / 2) : d.meta, ...(i ? {} : { codigo: 'K7M2Q9', entregue }),
     }));
-    if (lado === 'nova') return criados.length ? [{ id: 'minha', nome: minhaTurma.nome, cor: minhaTurma.cor, endereco: minhaTurma.dados?.endereco || null, cidade: 'Juara', pessoas: minhaTurma.pessoas, minha: true, desafios: criados }, ...empresas] : empresas;
+    if (lado === 'nova') return criados.length ? [{ id: 'minha', nome: minhaTurma.nome, cor: minhaTurma.cor, endereco: minhaTurma.dados?.endereco || null, cidade: 'Juara', ramo: minhaTurma.ramo, whatsapp: minhaTurma.dados?.whatsapp, pessoas: minhaTurma.pessoas, minha: true, desafios: criados }, ...empresas] : empresas;
     return empresas.map((e) => (e.id === 'e1' ? { ...e, nome: minhaTurma.nome, cor: minhaTurma.cor, desafios: [...criados, ...e.desafios] } : e));
   };
+  // a foto que a loja mandou fica na nuvem de mentira; a do exemplo já vem pronta
+  const temFoto = (d) => (minhaTurma && fotos[`empresa/${minhaTurma.id}-${d.id}.jpg`] ? true : typeof d.foto === 'string' ? d.foto : false);
+  // para o dono aprovar e responder
+  const pendentesDemo = [{ id: 'pd1', empresa: 'pe1', loja: 'Lanchonete Exemplo', ramo: 'Lanchonete', titulo: '40 agachamentos por dia, 5 dias seguidos', premio: '15% em Lanche natural', produto: 'Lanche natural', desconto: 15, preco: 20, minimo: 20, quantos: 20, validade: dia(-90), comeca: null, foto: true }, { id: 'pd2', empresa: 'pe1', loja: 'Lanchonete Exemplo', ramo: 'Lanchonete', titulo: '40 agachamentos por dia, 3 dias seguidos', premio: '10% em Suco', produto: 'Suco', desconto: 10, preco: 12.5, minimo: 12, quantos: 1, validade: dia(-90), comeca: null, foto: false }];
+  const pedidosDemo = [{ id: 'q1', loja: 'Mercado Exemplo', ramo: 'Mercado', texto: 'Eu quero mais de 5 produtos. Tenho ofertas toda semana.', quantos: '10', whatsapp: '66900000000', quando: new Date(Date.now() - 7200000).toISOString(), max: 5 }];
   const premioDoTeste = () => {
     const d = lado && minhaTurma?.desafios.find((x) => x.criado && x.aprovado);
-    if (d) return { cliente: 'Alex', premio: d.premio, desconto: d.desconto, produto: d.produto, minimo: d.minimo, validade: d.validade, vencido: false, desafio: `${d.meta} ${d.tipo === 'km' ? 'km de corrida no mês' : d.tipo === 'pedal' ? 'km de pedal no mês' : d.tipo === 'mes' ? 'dias no mês' : 'dias seguidos'}` };
-    return lado === 'nova' ? null : { cliente: 'Ana', premio: '10% em 1 açaí de 500 ml', desafio: '10 dias seguidos', desconto: 10, produto: '1 açaí de 500 ml', minimo: 20, validade: dia(-30), vencido: false };
+    if (d) return { cliente: 'Alex', premio: d.premio, desconto: d.desconto, produto: d.produto, minimo: d.minimo, preco: d.preco, validade: d.validade, vencido: false, desafio: `${d.meta} ${d.tipo === 'km' ? 'km de corrida no mês' : d.tipo === 'pedal' ? 'km de pedal no mês' : d.tipo === 'mes' ? 'dias no mês' : 'dias seguidos'}` };
+    return lado === 'nova' ? null : { cliente: 'Ana', premio: '10% em 1 açaí de 500 ml', desafio: '10 dias seguidos', desconto: 10, produto: '1 açaí de 500 ml', minimo: 20, preco: 18, validade: dia(-30), vencido: false };
   };
   const rpc = {
     eventos: () => (aprovarSozinho(), [...eventos, ...envios.filter((x) => x.situacao === 'no_ar' || (x.situacao === 'cancelado' && x.vou)).map(noAr)].filter((x) => !menor || (!x.destaque && !x.maiores))),
@@ -380,8 +385,9 @@
       d.restam--;
       return (d.codigo = 'K7M2Q9');
     },
-    desafios_pendentes: () => [],
-    minha_turma_empresa: () => (aprovarSozinho(), { turma: minhaTurma }),
+    desafios_pendentes: () => pendentesDemo,
+    decidir_desafio: ({ p_desafio }) => { pendentesDemo.splice(pendentesDemo.findIndex((x) => x.id === p_desafio), 1); return null; },
+    minha_turma_empresa: () => (aprovarSozinho(), { turma: minhaTurma && { max_produtos: 5, ...minhaTurma, desafios: minhaTurma.desafios.map((d) => ({ ...d, foto: temFoto(d) })) } }),
     minhas_fotos: () => minhasFotos(),
     apagar_conta: () => (minhasFotos().length ? new Response('{"message":"fotos_restam"}', { status: 400 }) : null),
     // números inventados. ?anuncio=hoje: primeiro dia. ?anuncio=fim: já terminou. ?anuncio=nao: nenhuma
@@ -403,7 +409,11 @@
     garantir_vaga: ({ p_desafio }) => { const e = empresas.find((x) => x.desafios.some((d) => d.id === p_desafio)), d = e.desafios.find((x) => x.id === p_desafio); if (d.inscritos >= d.vagas) return erro('vagas_cheias'); e.minha = true; Object.assign(d, { inscrito: true, inscritos: d.inscritos + 1, avisar: false }); return null; },
     avisar_vaga: ({ p_desafio, p_quero }) => { const d = empresas.flatMap((e) => e.desafios).find((x) => x.id === p_desafio); if (d) d.avisar = p_quero; return null; },
     aumentar_vagas: ({ p_desafio, p_vagas }) => { const d = minhaTurma.desafios.find((x) => x.id === p_desafio); if (p_vagas <= d.quantos) return erro('vagas_so_aumentam'); d.quantos = p_vagas; guardar(); return null; },
-    criar_desconto_empresa: ({ p_tipo, p_meta, p_desconto, p_produto, p_minimo, p_vagas, p_validade }) => { minhaTurma.desafios.push({ id: 'n' + minhaTurma.desafios.length, tipo: p_tipo, meta: p_meta, premio: `${p_desconto}% em ${p_produto}`, desconto: p_desconto, produto: p_produto, minimo: p_minimo, quantos: p_vagas, restam: null, validade: p_validade, comeca: null, aprovado: false, numeros: { inscritos: 0, cumpriram: 0, usaram: 0, parados: 0 }, criado: Date.now() }); guardar(); return null; },
+    criar_desconto_empresa: ({ p_tipo, p_meta, p_desconto, p_produto, p_minimo, p_vagas, p_validade, p_preco = null }) => { if (minhaTurma.desafios.filter((d) => d.desconto).length >= (minhaTurma.max_produtos ?? 5)) return erro('limite_produtos'); const id = 'n' + Date.now() + minhaTurma.desafios.length; minhaTurma.desafios.push({ id, preco: p_preco, tipo: p_tipo, meta: p_meta, premio: `${p_desconto}% em ${p_produto}`, desconto: p_desconto, produto: p_produto, minimo: p_minimo, quantos: p_vagas, restam: null, validade: p_validade, comeca: null, aprovado: false, numeros: { inscritos: 0, cumpriram: 0, usaram: 0, parados: 0 }, criado: Date.now() }); guardar(); return id; },
+    mudar_produto: ({ p_desafio, p_produto, p_preco, p_desconto }) => { const d = minhaTurma.desafios.find((x) => x.id === p_desafio); if (d.numeros?.inscritos) return erro('produto_com_clientes'); Object.assign(d, { produto: p_produto, preco: p_preco, desconto: p_desconto, premio: `${p_desconto}% em ${p_produto}`, aprovado: false, criado: Date.now() }); guardar(); return null; },
+    tirar_produto: ({ p_desafio, p_so_ver }) => { const i = minhaTurma.desafios.findIndex((x) => x.id === p_desafio); if (minhaTurma.desafios[i]?.numeros?.inscritos) return erro('produto_com_clientes'); if (!p_so_ver && temFoto({ id: p_desafio }) === true) return erro('fotos_restam'); if (!p_so_ver) { minhaTurma.desafios.splice(i, 1); guardar(); } return null; },
+    pedir_mais_produtos: ({ p_texto, p_quantos }) => { if (!minhaTurma) return erro('sem_empresa'); minhaTurma.pedido = { texto: p_texto, quantos: p_quantos, quando: new Date().toISOString() }; guardar(); return null; },
+    resolver_pedido_produtos: ({ p_empresa }) => { pedidosDemo.splice(pedidosDemo.findIndex((x) => x.id === p_empresa), 1); return null; },
     criar_desafio_empresa: ({ p_tipo, p_meta, p_premio, p_quantos, p_validade, p_comeca = null }) => { minhaTurma.desafios.push({ id: 'n' + minhaTurma.desafios.length, tipo: p_tipo, meta: p_meta, premio: p_premio, quantos: p_quantos, restam: p_quantos, validade: p_validade, comeca: p_comeca, aprovado: false, criado: Date.now() }); guardar(); return null; },
     conferir_premio: ({ p_codigo }) => { aprovarSozinho(); const p = premioDoTeste(); return p_codigo === 'K7M2Q9' && p ? [{ ...p, entregue }] : []; },
     entregar_premio: () => { const p = premioDoTeste(); entregue = true; minhaTurma.entregues++; minhaTurma.hoje.unshift({ nome: p.cliente, premio: p.premio, hora: 'agora' }); guardar(); return null; },
@@ -457,7 +467,7 @@
       'a:sozinho': { 'o:envelhecer': 9, 'o:fortes': 4, 'o:definidas': 4, 'o:musculosas': 2, 'v:pouco': 11, 'v:medio': 6, 'v:muito': 2 } } }),
     painel_nomes: ({ p_grupo }) => (p_grupo === 'todos' ? pessoasPainel : pessoasPainel.slice(0, 6).map((x) => ({ ...x, parado: p_grupo.startsWith('parado') ? +p_grupo.split(':')[1] : 0, seguidos: p_grupo.startsWith('firme') ? +p_grupo.split(':')[1] : 0 }))),
     painel_app: () => ({ desde: d10(20), telas: [{ tela: 'camera', seg: 372 }, { tela: 'corrida', seg: 288 }, { tela: 'jornada', seg: 126 }, { tela: 'ranking', seg: 84 }, { tela: 'amigos', seg: 54 }, { tela: 'perfil', seg: 30 }, { tela: 'parceiros', seg: 18 }], camera: [{ movimento: 'agachamento', abriu: 210, negou: 4, terminou: 185 }, { movimento: 'flexao', abriu: 120, negou: 3, terminou: 73 }, { movimento: 'prancha', abriu: 90, negou: 2, terminou: 70 }], horas: [64, 18, 97, 3], erros: [{ tela: 'camera', texto: 'A câmera está ocupada por outro app', vezes: 3 }] }),
-    painel_empresas: () => ({ total: 12, semana: 3, no_ar: 5, entregues: 27, funil: [12, 12 - conferirPainel.length, 7, 5, 4], conferir: conferirPainel, sem_desafio: ['Mercado Bom Dia', 'Farmácia Central', 'Pet Amigo'], turmas: [{ nome: 'Academia Corpo', pessoas: 34 }, { nome: 'Açaí do Porto', pessoas: 21 }, { nome: 'Loja Passo Certo', pessoas: 9 }], atrasados: [{ empresa: 'Açaí do Porto', premio: '1 açaí de 300 ml', quantos: 2, dias: 8 }] }),
+    painel_empresas: () => ({ total: 12, semana: 3, no_ar: 5, entregues: 27, funil: [12, 12 - conferirPainel.length, 7, 5, 4], conferir: conferirPainel, pedidos: pedidosDemo, sem_desafio: ['Mercado Bom Dia', 'Farmácia Central', 'Pet Amigo'], turmas: [{ nome: 'Academia Corpo', pessoas: 34 }, { nome: 'Açaí do Porto', pessoas: 21 }, { nome: 'Loja Passo Certo', pessoas: 9 }], atrasados: [{ empresa: 'Açaí do Porto', premio: '1 açaí de 300 ml', quantos: 2, dias: 8 }] }),
     conferir_empresa: ({ p_empresa }) => { conferirPainel.splice(conferirPainel.findIndex((x) => x.id === p_empresa), 1); return null; },
     painel_dinheiro: () => ({ preco: 150, meses: [5, 4, 3, 2, 1, 0].map((n) => ({ mes: mesPainel(n), entrou: [600, 450, 300, 150, 0, 0][n], saiu: n ? 35 : gastosPainel.reduce((t, g) => t + g.valor, 0) })), receber: [{ id: 'z1', empresa: 'Loja Passo Certo', titulo: 'Corrida da Primavera', quando: ha(2000) }, { id: 'z2', empresa: 'Academia Corpo', titulo: 'Aulão na praça', quando: ha(900) }], pagaram: [{ empresa: 'Açaí do Porto', titulo: 'Pedal do Açaí', ate: d10(-6) }], gastos: gastosPainel }),
     lancar_gasto: ({ p_nome, p_valor }) => { gastosPainel.unshift({ id: 'g' + Date.now(), dia: d10(0), nome: p_nome, valor: p_valor }); return null; },
@@ -595,7 +605,7 @@
   if (minhaTurma?.nome === 'Açaí Exemplo') { fotos['empresa/minha.jpg'] = fotos['empresa/e1.jpg']; fotos['empresa/minha-loja.jpg'] = fotos['empresa/e1-loja.jpg']; }
   Object.assign(fotos, sim.fotos);
   if (sim.fotos['empresa/minha.jpg'] && lado === 'empresa') fotos['empresa/e1.jpg'] = sim.fotos['empresa/minha.jpg'];
-  const minhasFotos = () => Object.keys(fotos).filter((c) => c === 'perfil/eu.jpg' || (minhaTurma && [`empresa/${minhaTurma.id}.jpg`, `empresa/${minhaTurma.id}-loja.jpg`].includes(c)));
+  const minhasFotos = () => Object.keys(fotos).filter((c) => c === 'perfil/eu.jpg' || (minhaTurma && c.startsWith(`empresa/${minhaTurma.id}`)));
   const real = window.fetch.bind(window);
   const jeitoDono = new URLSearchParams(busca).get('dono');
   const portaDemo = jeitoDono === 'novo' ? { codigo: false, aberta: false, reserva: 0 } : { codigo: true, aberta: jeitoDono !== 'codigo', reserva: 8 };
@@ -648,7 +658,8 @@
     if (!u.hostname.endsWith('supabase.co')) return real(url, op);
     if (/\/storage\/v1\/object\/(authenticated\/)?pos-treino\//.test(u.pathname)) return pos.storage(u.pathname.split('/pos-treino/')[1], op);
     if (u.pathname.startsWith('/storage/v1/object/sign/fotos/')) {
-      const foto = fotos[u.pathname.split('/sign/fotos/')[1]];
+      const pedida = u.pathname.split('/sign/fotos/')[1];
+      const foto = fotos[pedida] ?? (pedida === 'empresa/pe1-pd1.jpg' ? new URL('premios/ex-lanche.svg', document.baseURI).href : undefined);
       return new Response(JSON.stringify(foto ? { signedURL: foto } : {}), { status: foto ? 200 : 400 });
     }
     if (u.pathname.startsWith('/storage/v1/object/fotos/')) {
