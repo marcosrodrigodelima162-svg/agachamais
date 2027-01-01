@@ -40,13 +40,13 @@ addEventListener('load', () => {
   fetch(s.src, { cache: 'reload' }).then((r) => r.ok && /javascript/.test(r.headers.get('content-type')) && location.reload());
 });
 </script>
-<script type="text/plain" src="_expo/static/js/web/index-546f94546e7007263182647de308797b.js"></script>
+<script type="text/plain" src="_expo/static/js/web/index-26df6a07cb017ad933cdcc6f657d049b.js"></script>
 <script>
 // rosa para todos; azul só para quem escolheu nos ajustes. O rosa é o mesmo programa, pintado na montagem (pintar-rosa.mjs)
 (function(){var g={};try{g=JSON.parse(localStorage.getItem('juarafit:v1')||'{}')||{}}catch(e){}
-var rosa=g.azul!==true,s=document.createElement('script');s.src='_expo/static/js/web/index-546f94546e7007263182647de308797b.js'.replace(/\.js$/,rosa?'.rosa.js':'.js');s.defer=true;
+var rosa=g.azul!==true,s=document.createElement('script');s.src='_expo/static/js/web/index-26df6a07cb017ad933cdcc6f657d049b.js'.replace(/\.js$/,rosa?'.rosa.js':'.js');s.defer=true;
 // o rosa não veio (sem internet na primeira vez): abre o azul, para o app nunca ficar sem abrir
-s.onerror=function(){if(!rosa)return;var b=document.createElement('script');b.src='_expo/static/js/web/index-546f94546e7007263182647de308797b.js';b.defer=true;document.body.appendChild(b)};document.body.appendChild(s);
+s.onerror=function(){if(!rosa)return;var b=document.createElement('script');b.src='_expo/static/js/web/index-26df6a07cb017ad933cdcc6f657d049b.js';b.defer=true;document.body.appendChild(b)};document.body.appendChild(s);
 // a página já vem rosa e com ela; quem escolheu o azul ou o Capivarinho vê a abertura do seu jeito
 var a=document.getElementById('abertura'),m=a&&a.querySelector('img');if(m&&g.treina==='ele')m.src='mascote/agacha-pe.png';
 if(!rosa){if(a)a.style.background='#1d4ed8';var t=document.querySelector('meta[name=theme-color]');if(t)t.content='#1d4ed8'}})()

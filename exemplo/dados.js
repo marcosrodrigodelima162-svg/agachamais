@@ -113,7 +113,7 @@
   });
   const turmas = {
     t1: { nome: 'Galera do Agacha', tipo: 'treino', dias_semana: 3, codigo: 'GERA24', treinao: 'Sábado, 7h, no parque da cidade', combinado: 'paga o açaí para a turma', combinado_quem: 'ultimo', combinado_de: dia(10), combinado_ate: dia(-20), criador: true, eu: { competir: true, topou: true, vai: true }, pessoas: gente(12, 0), pedidos: [{ id: 'n1', nome: 'Rafaela' }, { id: 'n2', nome: 'Samuel' }] },
-    t2: { nome: 'Corre Comigo', tipo: 'corrida', dias_semana: 2, codigo: 'CORRE7', treinao: 'Domingo, 6h, saindo da praça', combinado: null, combinado_quem: null, combinado_de: null, combinado_ate: null, criador: false, eu: { competir: true, topou: false, vai: false }, pessoas: gente(7, 5), pedidos: [] },
+    t2: { nome: 'Passos do Bairro', tipo: 'caminhada', dias_semana: 2, codigo: 'CORRE7', treinao: 'Domingo, 6h, saindo da praça', combinado: null, combinado_quem: null, combinado_de: null, combinado_ate: null, criador: false, eu: { competir: true, topou: false, vai: false }, pessoas: gente(7, 5), pedidos: [] },
     t3: { nome: 'Vôlei das quintas do bairro São João', tipo: 'vôlei', dias_semana: 1, codigo: 'VOLEI5', treinao: null, combinado: null, combinado_quem: null, combinado_de: null, combinado_ate: null, criador: false, eu: { competir: false, topou: false, vai: false }, pessoas: gente(9, 9).map((p) => ({ ...p, semana: 1 })), pedidos: [] },
   };
   const resumo = (id) => ({ id, nome: turmas[id].nome, tipo: turmas[id].tipo, pessoas: turmas[id].pessoas.length, ativo: true });
@@ -173,6 +173,8 @@
   // ?plano=gratis: Amigos Fit fechado até chamar alguém (depois, os 5 amigos do grátis) e 1 turma, para ver os limites. ?plano=pago: sem os limites
   const plano = new URLSearchParams(busca).get('plano');
   if (plano) empresas[1].minha = false;
+  // no grátis, a turma que a pessoa criou já está completa: ela e mais 2
+  if (plano === 'gratis') { const g = turmas.t1.pessoas; turmas.t1.pessoas = [g[2], g[0], g[1]]; turmas.t1.pedidos = []; }
   // Juara em números: totais inventados. ?cena=meta chega em 1.000 treinos
   const soma = (hoje, total) => ({ hoje, total });
   const numeros = { treinos: 870, pessoasHoje: 38, agora: 5, agachamento: soma(1520, 48300), flexao: soma(640, 15900), barra: soma(85, 2140), prancha: soma(1920, 39600), corrida: soma(46200, 1280000) };
@@ -357,10 +359,13 @@
       turmas[id] = { nome: p_nome.trim(), tipo: p_tipo, dias_semana: p_dias, codigo: 'NOVA24', treinao: null, combinado: null, combinado_quem: null, combinado_de: null, combinado_ate: null, criador: true, eu: { competir: p_competir, topou: false, vai: false }, pessoas: gente(3, 0).slice(2).map((p) => ({ ...p, competir: p_competir, hoje: false, semana: 0, semanas: 0, no_combinado: 0, forcas: 0, nova: true })), pedidos: [] };
       return id;
     },
-    buscar_turmas: () => [{ id: 'x1', nome: 'Pedal de domingo', tipo: 'pedal', pessoas: 14 }, { id: 'x2', nome: 'Beach da praça', tipo: 'beach tennis', pessoas: 8 }, { id: 'x3', nome: 'Caminhada da manhã', tipo: 'caminhada', pessoas: 19 }, { id: 'x4', nome: 'Futebol de quarta', tipo: 'futebol', pessoas: 20 }],
+    buscar_turmas: () => [{ id: 'x1', nome: 'Dança de domingo', tipo: 'dança', pessoas: 14 }, { id: 'x2', nome: 'Beach da praça', tipo: 'beach tennis', pessoas: 8 }, { id: 'x3', nome: 'Caminhada da manhã', tipo: 'caminhada', pessoas: 19 }, { id: 'x4', nome: 'Futebol de quarta', tipo: 'futebol', pessoas: 20 }],
+    // no grátis, uma amiga tentou entrar na turma completa
+    avisar_turma_cheia: () => null,
+    quem_quer_entrar: ({ p_turma }) => (new URLSearchParams(busca).get('plano') === 'gratis' && p_turma === 't1' ? ['Marina'] : []),
     ver_turma: ({ p_turma }) => turmas[p_turma] || turmas.t1,
     conquistas_da_turma: ({ p_turma }) => (turmas[p_turma] || turmas.t1).pessoas.map((p, i) => ({ id: p.id, conquistas: ['1 treino', '3 treinos', '2 semanas'].slice(0, (i % 3) + 1) })),
-    ranking_turmas: () => [['r1', 'Corre Comigo', 'corrida', 17, 12], ['r2', 'Caminhada da manhã', 'caminhada', 19, 9], ['r3', 'Pedal de domingo', 'pedal', 14, 7], ['r4', 'Beach da praça', 'beach tennis', 8, 5], ['t1', resumo('t1').nome, resumo('t1').tipo, resumo('t1').pessoas, 4], ['r6', 'Alongamento São João', 'alongamento', 11, 3]]
+    ranking_turmas: () => [['r1', 'Passos do Bairro', 'caminhada', 17, 12], ['r2', 'Caminhada da manhã', 'caminhada', 19, 9], ['r3', 'Dança de domingo', 'dança', 14, 7], ['r4', 'Beach da praça', 'beach tennis', 8, 5], ['t1', resumo('t1').nome, resumo('t1').tipo, resumo('t1').pessoas, 4], ['r6', 'Alongamento São João', 'alongamento', 11, 3]]
       .map(([id, nome, tipo, pessoas, semanas], i) => ({ posicao: i + 1, id, nome, tipo, pessoas, semanas, minha: id === 't1' })),
     semanas_meta: () => 3,
     // "Na cidade": as pessoas inventadas correm perto de onde o teste está; a p2 e a p3 caem no mesmo quadrado
@@ -514,7 +519,7 @@
     minha_cobranca: () => { const { codigo, figura, ...resto } = verCobranca() ?? {}; return cobrancaDemo && resto; },
     meu_pagamento: () => pagouDemo,
     pedir_devolucao: () => { pagouDemo = { ...pagouDemo, pediu: true }; return null; },
-    painel_devolucoes: () => [{ numero: 'pix_char_exemplo', nome: 'Lia', centavos: 9700, forma: 'pix', pediu: daqui0(0), teste: false }],
+    painel_devolucoes: () => [{ numero: 'asaas_exemplo', nome: 'Lia', centavos: 9700, forma: 'pix', pediu: daqui0(0), teste: false }],
   });
   const servidorPagar = ({ acao, forma }) => {
     if (acao === 'criar') {
