@@ -430,7 +430,7 @@
     bonus_pendentes: () => [],
     conferir_cupom: () => [{ cliente: 'Mariana', produto: 'açaí de 500 ml', desconto: 10, extra: 5, validade: dia(-30), usado: false }],
     usar_cupom: () => 15,
-    resgatar_cupom: ({ p_bonus }) => { const b = lojas.find((x) => x.id === p_bonus); if (b) b.codigo = 'DEMO-4M9X'; return null; },
+    resgatar_cupom: ({ p_bonus }) => { const b = lojas.find((x) => x.id === p_bonus); if (b) b.codigo = 'DEMO-4M9X'; return b?.codigo ?? null; },
   };
 
   // Painel do dono (?dono) e recado do criador (?recado=pergunta|enquete|aviso|resposta). Números inventados. ?painel=vazio: app recém-ligado
