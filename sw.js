@@ -1,5 +1,5 @@
 // Rede primeiro, para quem testa receber a versão nova; sem internet (ou com ela travada), usa o que está guardado.
-const CACHE = 'juarafit-231';
+const CACHE = 'juarafit-233';
 const ESPERA = 4000; // rede travada: depois disso abre a cópia guardada
 const BASE = ['icone-192.png', 'manifest.json', 'mascote/ela/agacha-pe.png', 'mascote/ela/agacha-tira.webp', 'mascote/ela/surpreso.png'];
 const MIDIA = /\/(voz|som|mascote|fotos|premios)\//;
