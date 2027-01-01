@@ -341,7 +341,7 @@
     },
     minha_corrente: () => ({
       codigo: 'ALEX24',
-      amigos: ['Alex', ...nomes.slice(0, plano === 'gratis' ? (localStorage.getItem('juarafit:convidou') ? 5 : 0) : plano ? 5 : 15)].map((nome, i) => ({ id: i ? 'p' + i : 'eu', nome, eu: !i, treinou: i < (plano ? 5 : 13), completo: i === 1 || i === 3 })).concat(novosAmigos),
+      amigos: ['Alex', ...nomes.slice(0, plano === 'gratis' ? (localStorage.getItem('juarafit:convidou') ? 5 : 0) : plano ? 5 : 15)].map((nome, i) => ({ id: i ? 'p' + i : 'eu', nome, eu: !i, treinou: i < (plano ? 5 : 13), completo: i === 1 || i === 3, seguidos: i ? [0, 12, 5, 3, 1, 7][i % 6] : 0 })).concat(novosAmigos),
       pedidos: [...pedidosAmigo],
     }),
     pedir_amizade: () => true,
